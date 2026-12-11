@@ -18,6 +18,7 @@ The primary interface for interacting with LLMs:
 
 - Conversational chat with tool-calling, chart rendering, and result-payload export buttons (CSV / Markdown / XLSX / PDF / PPTX rendered client-side).
 - Create, rename, and delete chat sessions; resume any past conversation with full context.
+- The session list in the sidebar is paged (30 per page) and has a search box that filters by title. The Analyze and Dev sidebars work the same way.
 
 Routes: `/`, `/c/:sessionId`. The Settings entry point lives in the user footer at the bottom-left of the chat sidebar.
 
@@ -103,6 +104,45 @@ next question is written.
   with the history of past runs. See [Benchmarks](benchmarks.md).
 - **Backup & Restore** — configure and run backups, browse and restore snapshots
   (`/api/backup/*`). See [Backup & Restore](backup-restore.md).
+
+## Paged lists
+
+Lists that grow with use are shown a page at a time, so a long-lived installation
+does not load everything at once. Each has a *Showing a–b of n* line with
+Previous / Next; the pager is hidden while everything fits on one page.
+
+| List | Page size | Notes |
+|---|---|---|
+| Session sidebar (Chat, Analyze, Dev) | 30 | Search by title; searching returns to the first page. |
+| Dev workspace job list | 10 | Running jobs are always shown; finished jobs are paged. |
+| Verified Answers | 20 | Each tab is paged separately; switching tabs returns to the first page. |
+| Benchmark history | 8 | |
+| Backups and backup history | 10 | |
+| IAM users, groups, policies | 20 | Sorted by name, with a search box. |
+| Catalog tree tables | 100 per schema | A filter box narrows the tables and opens the schemas that match. |
+
+The REST endpoints behind these lists follow one convention. A request that
+carries `offset` or `limit` is answered as a page:
+
+```json
+{ "items": [ ... ], "total": 137, "offset": 20, "limit": 20 }
+```
+
+`total` counts the rows the caller is allowed to see after any filter, not the
+whole table. A request with neither parameter gets the same response as in
+earlier releases, so existing clients are unaffected. The page size defaults to
+`mium.admin.list.page.size.default` and is capped at
+`mium.admin.list.page.size.max`.
+
+| Endpoint | Paged form |
+|---|---|
+| `GET /api/chat/sessions` | `offset`, `limit`, and `q` to search titles |
+| `GET /api/jobs/list` | `items` is one page of finished jobs and `total` counts them; running jobs are returned alongside in `active` |
+| `GET /api/verified` | per `status` |
+| `GET /api/benchmarks/runs` | finished runs, without the per-case results |
+| `GET /api/backup/history`, `GET /api/backup/list` | |
+
+The IAM lists and the catalog tree are paged in the browser.
 
 ## Opening the console over plain http
 

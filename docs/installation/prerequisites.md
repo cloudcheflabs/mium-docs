@@ -16,9 +16,9 @@ Mium will refuse to come up if any of these are missing.
 | Service | Purpose | Default Endpoint |
 |---|---|---|
 | **ZooKeeper** | Leader election, service discovery, cluster readiness flag. | `localhost:2181` |
-| **NeorunBase** (PostgreSQL-compatible) | Memory, Prompt, and Embedding stores. Tables auto-created on startup. | `jdbc:postgresql://localhost:5432/neorunbase` |
+| **NeorunBase** 1.1.0 or later (PostgreSQL-compatible) | Memory, Prompt, and Embedding stores. Tables auto-created on startup. Mium 1.1.0 uses `INSERT ... ON CONFLICT ... DO UPDATE`, so an earlier NeorunBase does not work. | `jdbc:postgresql://localhost:5432/neorunbase` |
 | **S3-compatible object store** | Server-rendered export ciphertext. Works with ShannonStore, MinIO, or AWS S3. | `http://localhost:8000` (default for ShannonStore) |
-| **Ontul** | The data engine Mium queries on the user's behalf. Mium without Ontul can boot, but it has nothing to query — every shipped capability is built around Ontul as the data source. | per-user, registered in the ConnectionStore |
+| **Ontul** 1.1.0 | The data engine Mium queries on the user's behalf. Mium without Ontul can boot, but it has nothing to query — every shipped capability is built around Ontul as the data source. | per-user, registered in the ConnectionStore |
 
 ## Required Environment
 

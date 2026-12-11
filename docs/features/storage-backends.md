@@ -43,12 +43,23 @@ error on clusters that already have it. `mium_chat_session` carries a `workspace
 
 ### Working within NeorunBase's SQL surface
 
-Two limitations shape how these stores are written, and both are worth knowing
+Mium 1.1.0 requires **NeorunBase 1.1.0 or later**. Settings rows and embeddings
+are written with a single `INSERT ... ON CONFLICT (...) DO UPDATE` statement, so
+a row is never absent between a delete and an insert; NeorunBase releases before
+1.1.0 do not accept that statement.
+
+A few things still shape how these stores are written, and are worth knowing
 before adding another:
 
-- A bound parameter in `LIMIT` is rejected, so listing bounds are clamped to an
-  `int` in Java and inlined into the statement. They never come from a request as
-  text.
+- Listing bounds (`LIMIT`, `OFFSET`) are clamped to an `int` in Java and inlined
+  into the statement. They never come from a request as text.
+- A paged listing orders by its sort column **and** the primary key
+  (`ORDER BY updated_at DESC, id DESC`). With a single sort column, rows that
+  share a value have no defined order and can repeat or go missing between pages.
+- Secondary indexes are not created: a two-column `CREATE INDEX` and
+  `USING hnsw` on a composite primary key are not accepted, so the stores scan.
+- Inside an explicit transaction (`autoCommit=false`) a `DELETE` reports 0 rows
+  affected, so code that needs the count there reads it with a `COUNT(*)` first.
 - An arithmetic assignment such as `SET use_count = use_count + 1` parses and
   reports success while writing nothing — only literal values are kept from a
   `SET` clause. Counters are therefore maintained read-then-write.

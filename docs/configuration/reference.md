@@ -6,6 +6,10 @@ All Mium settings live in `conf/mium.properties`. Keys can be overridden in thre
 2. **Environment variable** — replace `.` with `_` and uppercase: `mium.master.admin.port` → `MIUM_MASTER_ADMIN_PORT`.
 3. **`conf/mium.properties`** — the file shipped with the distribution.
 
+The same order applies to every key in this reference. As of 1.1.0 this includes keys that earlier releases read only as a system property — `mium.protocol.internal.*`, `mium.maven.repo`, `mium.catalog.deny.*`, `mium.python.*`, `mium.export.scratchdir`, `mium.admin.ui.dir` and `mium.ontul.sdk.*` now also work from `conf/mium.properties`. The exception is the [logging](#logging) keys, which logback reads before the file is loaded.
+
+1.1.0 also moved operating values that used to be fixed in code — timeouts, retry counts, pool sizes, page sizes, default endpoints — into `mium.properties`. Every default is the value the code used before, so an existing installation behaves the same until a key is changed.
+
 Property values can reference other keys with `${...}`:
 
 ```properties
@@ -27,6 +31,8 @@ mium.kms.rocksdb.path = ${mium.base.data.dir}/kms
 | `mium.zk.root` | `/mium` | Root ZK path under which Mium creates its `masters/`, `workers/`, and readiness znodes. |
 | `mium.zk.session.timeout.ms` | `30000` | ZK session timeout. Determines failover bound. |
 | `mium.zk.connect.timeout.ms` | `10000` | Initial ZK connect timeout. |
+| `mium.zk.retry.base.sleep.ms` | `1000` | Base sleep of the Curator retry policy for ZooKeeper operations (exponential backoff). |
+| `mium.zk.retry.max` | `5` | Maximum retries of one ZooKeeper operation. |
 | `mium.zk.topology.probe.timeout.ms` | `2000` | Socket connect + read timeout of the Topology page's `srvr` / `conf` probe of each ZooKeeper server (`conf` reads the server id, see [Monitoring → ZooKeeper](../operations/monitoring.md#zookeeper)). A server that does not answer in time is shown DOWN. |
 
 ## Metrics
@@ -34,6 +40,7 @@ mium.kms.rocksdb.path = ${mium.base.data.dir}/kms
 | Key | Default | Description |
 |---|---|---|
 | `mium.metrics.collect.interval.seconds` | `10` | How often each Master snapshots CPU, heap and thread count of itself and of every other node (over the internal NIO plane) for the Dashboard and `GET /api/monitoring/metrics`. |
+| `mium.metrics.rpc.timeout.ms` | `5000` | How long a Master waits for another node's metrics snapshot. |
 | `mium.metrics.retention.seconds` | `3600` | How long snapshots are kept in Master memory — the Dashboard's history window. Memory grows with nodes × (retention / interval). |
 
 ## Master
@@ -46,6 +53,22 @@ mium.kms.rocksdb.path = ${mium.base.data.dir}/kms
 | `mium.master.internal.port` | `19099` | Master internal NIO port (Master ↔ Master sync, Worker → Master heartbeat). |
 | `mium.admin.context.path` | (empty) | URL prefix the entire HTTP surface is mounted under. Default empty = root: UI at `http://host:port/`, REST at `/api/*`. Set to e.g. `/admin` or `/mium` when fronting Mium with a path-based reverse proxy. The Admin UI bundle must be rebuilt with a matching `VITE_BASE_PATH`. |
 | `mium.admin.ui.dir` | `${mium.home}/admin-ui` | Override the path the Master serves the Admin UI bundle from. |
+| `mium.admin.http.max.body.bytes` | `8388608` | Largest request body the admin HTTP server accepts, in bytes. |
+| `mium.master.internal.handler.threads` | `4` | Handler threads of the Master's internal (node-to-node) server. |
+
+### Paged lists
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.admin.list.page.size.default` | `50` | Page size of a paged list request (chat sessions, jobs, verified answers, benchmark history, backups) that asks for a page without naming a size. |
+| `mium.admin.list.page.size.max` | `500` | Largest page any request receives. A request with neither `offset` nor `limit` is answered unpaged, as before. See [Admin UI → Paged lists](../features/admin-ui.md#paged-lists). |
+
+### Log tail
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.log.tail.default.lines` | `200` | Lines returned by the log viewer when the request names no count. |
+| `mium.log.tail.rpc.timeout.ms` | `10000` | How long a Master waits for another node's log tail. |
 
 ## Worker
 
@@ -54,6 +77,45 @@ mium.kms.rocksdb.path = ${mium.base.data.dir}/kms
 | `mium.worker.host` | `0.0.0.0` | Bind address for the Worker NIO listener. |
 | `mium.worker.advertised.host` | _(resolved)_ | The address the Masters connect to in order to dispatch work. Same rules as `mium.master.advertised.host`. |
 | `mium.worker.internal.port` | `19098` | Worker NIO port (receives `EXECUTE_AGENT` / `EXECUTE_TOOL` / `EXECUTE_EXPORT` from Masters). |
+| `mium.worker.internal.handler.threads` | `2` | Handler threads of the Worker's internal server. One thread is held for the whole length of an agent turn, so this is also how many turns one Worker runs at the same time. |
+
+## Master ↔ Worker Dispatch
+
+How long a Master waits for a Worker, and the deadlines of the internal protocol.
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.dispatch.agent.timeout.ms` | _(follows `mium.agent.loop.timeout.ms`)_ | Wait for an agent turn dispatched to a Worker. Unset, it follows the agent loop timeout. |
+| `mium.dispatch.embed.timeout.ms` | `120000` | Wait for an embedding request dispatched to a Worker. |
+| `mium.dispatch.export.timeout.ms` | `60000` | Wait for an export render. Keep it above `mium.export.render.timeout.ms`, or the Master stops waiting first. |
+| `mium.protocol.internal.connect.timeout.seconds` | `10` | Connect deadline of the internal protocol. |
+| `mium.protocol.internal.write.timeout.seconds` | `10` | Write deadline of the internal protocol. |
+| `mium.protocol.internal.request.timeout.ms` | `30000` | Timeout of an internal request that names none. |
+| `mium.protocol.internal.max.frame.bytes` | `134217728` | Largest internal frame accepted, in bytes. A length outside 0..this (an HTTP request or a port scan reads as a huge length) closes that connection without allocating it. See [Hardening → Network surface](../security/hardening.md#4-lock-down-network-surface). |
+| `mium.protocol.internal.require.encrypted` | `true` | Refuse any internal request that did not arrive sealed with the cluster key, except the key-bootstrap exchange and empty heartbeats. Turn off only to diagnose. |
+
+## License
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.license.key` | _(empty)_ | A license key to apply at start. Applied when it is genuine and newer (by issue time) than the installed one; a key that is not is logged and ignored. Keys can also be entered under **Settings → License**. See [License](../features/license.md). |
+| `mium.license.check.interval.seconds` | `60` | How often the Masters re-read the license state, apply `mium.license.key` and log the daily warning. |
+| `mium.license.cache.ttl.ms` | `5000` | How long one Master caches the license state between reads. |
+| `mium.license.lastseen.persist.minutes` | `10` | How often the leader records the cluster's clock in the license record, so turning the system clock back does not extend a license. |
+
+## Cluster Housekeeping
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.cluster.selfheal.pull.initial.delay.seconds` | `3` | Delay before a follower or Worker first re-pulls KMS / IAM / connections from the leader. |
+| `mium.cluster.selfheal.pull.interval.seconds` | `30` | Interval of that re-pull — a safety net behind change notifications. |
+| `mium.cluster.catchup.attempts` | `30` | Attempts a node makes to catch up from the leader after re-registering in ZooKeeper. |
+| `mium.cluster.catchup.interval.ms` | `1000` | Pause between those attempts. |
+| `mium.cluster.ready.poll.interval.ms` | `2000` | How often the leader re-evaluates cluster readiness. |
+| `mium.cluster.rpc.timeout.ms` | `5000` | Timeout of a node-to-node pull or session push. |
+| `mium.cluster.notify.timeout.ms` | `2000` | Timeout of a change notification. Short on purpose: a missed one is repaired by the self-heal pull. |
+| `mium.store.refresh.on.miss.cooldown.ms` | `300` | A store that misses a key asks the leader again at most once per this interval. |
+| `mium.settings.cache.ttl.ms` | `1000` | How long administrator settings kept in NeorunBase (SSO, embedding, maintenance mode) are cached on each node — the delay before a change is seen cluster-wide. |
 
 ## KMS
 
@@ -72,6 +134,9 @@ mium.kms.rocksdb.path = ${mium.base.data.dir}/kms
 | `mium.iam.admin.user` | `admin` | Bootstrap admin username. Created only if the IAM store is empty. |
 | `mium.iam.admin.password` | `admin` | Bootstrap admin password. **Rotate immediately after first login.** |
 | `mium.jwt.ttl.seconds` | `86400` | JWT bearer token lifetime. The browser auto-refreshes via `/auth/refresh` before expiry. |
+| `mium.iam.policy.pattern.cache.max.size` | `10000` | Compiled IAM resource patterns kept in memory. |
+| `mium.iam.audit.dir` | `${mium.base.data.dir}/iam-audit` | Where IAM audit records are written. |
+| `mium.sts.default.duration.seconds` | `3600` | Lifetime of temporary credentials when the request names none. |
 
 ## ConnectionStore
 
@@ -87,7 +152,13 @@ mium.kms.rocksdb.path = ${mium.base.data.dir}/kms
 | `mium.neorunbase.username` | `admin` | NeorunBase username. |
 | `mium.neorunbase.password` | (empty) | NeorunBase password. |
 | `mium.neorunbase.schema` | `mium` | Schema in which Mium auto-creates `mium_chat_session`, `mium_chat_message`, `mium_prompt`, `mium_embedding`. |
-| `mium.embedding.dim` | `1024` | Vector column dimension for the EmbeddingStore. Must match the embedding model in use — bge-m3 is 1024, all-MiniLM-L6-v2 is 384, CLIP is 512. Changing it requires `mium.mium_embedding` to be dropped and rebuilt, because the column is typed `VECTOR(N)`. |
+| `mium.neorunbase.pool.max.size` | `8` | Maximum connections in the NeorunBase pool of one node. |
+| `mium.neorunbase.pool.min.idle` | `1` | Idle connections kept open. |
+| `mium.neorunbase.pool.connection.timeout.ms` | `30000` | How long a caller waits for a connection from the pool. |
+
+Mium 1.1.0 requires NeorunBase 1.1.0 or later — see [Storage Backends](../features/storage-backends.md#working-within-neorunbases-sql-surface).
+
+The embedding model and its vector dimension are not set in this file. They are an administrator setting (**Settings → Embedding**), stored in NeorunBase and applied without a restart; the defaults are `BAAI/bge-m3` (1024) for text and `clip-ViT-B-32` (512) for images. `mium.embedding.dim` appeared in earlier versions of the file, but nothing reads it.
 
 ## Embedding (Semantic Recall)
 
@@ -98,6 +169,8 @@ Off by default: the Python daemons hold several GB of RAM, and most deployments 
 | `mium.embedding.enabled` | `false` | Wire `NeorunBaseEmbeddingStore` + `WorkerEmbeddingBackend` into `EmbeddingResources`. |
 | `mium.embedding.clip.enabled` | `false` | Also wire a CLIP backend for image embedding. Independent of the text backend, so a text-only deployment does not pay CLIP's memory cost. Requires `mium.embedding.enabled=true`. |
 | `mium.embedding.python` | `python3` | Interpreter the Worker execs for the daemons. Point at a venv (`/opt/mium/embed-venv/bin/python`) when the system Python is not the one carrying the libraries. |
+| `mium.embedding.daemon.ready.timeout.ms` | `300000` | How long a daemon may take to load its model before it is declared failed. The first start downloads the model, which is the slow case. |
+| `mium.embedding.daemon.request.timeout.ms` | `60000` | One embedding request to a running daemon. |
 | `mium.embedding.hf.home` | (empty) | `HF_HOME` for the daemons — the HuggingFace cache directory. Point it at a mounted volume so a container restart does not re-download the weights (bge-m3 is ~2.2 GB, CLIP ~600 MB). Empty = the daemon's default `~/.cache/huggingface`. |
 
 ## Agent Loop
@@ -108,6 +181,14 @@ A turn is a small investigation, not a single translation: asked whether a Kafka
 |---|---|---|
 | `mium.agent.max.iterations` | `8` | Maximum steps in one turn. Each step is one LLM call plus one tool dispatch, and each sees the previous result. Four is usually enough (look up, narrow, act, report); the rest is room for the turns that check their work. |
 | `mium.agent.loop.timeout.ms` | `120000` | Wall-clock ceiling for the whole turn across all steps. A runaway loop is worse than an incomplete answer, but the bound has to leave room for the steps above. |
+| `mium.agent.timeout.ms` | `120000` | Timeout of one LLM call inside a turn. |
+| `mium.agent.max.tokens` | `8192` | Output-token ceiling for one agent step. Too low and the reply is cut before its JSON closes, which surfaces as an "unparseable" answer. |
+| `mium.agent.history.max` | `20` | Messages of conversation history sent to the model with each step. Older messages stay stored and are simply not sent. |
+| `mium.agent.query.retry.backoff.ms` | `1500` | Pause before the single retry of an Ontul query that failed transiently. |
+| `mium.agent.schema.describe.max` | `30` | Raw tables whose columns are described into the Analyze / Chat prompt. A context budget. |
+| `mium.agent.catalog.tables.max` | `80` | Raw tables listed by name in the Analyze / Chat prompt. A context budget. |
+| `mium.chat.recall.top.k` | `5` | Semantic recall: how many earlier messages are recalled into a chat turn. |
+| `mium.chat.recall.excerpt.max.chars` | `200` | How much of each recalled message is quoted. |
 
 ## Develop Schema Context
 
@@ -127,6 +208,58 @@ Defaults `LlmBackendFactory` hands every backend (Anthropic, Ollama, Ollama-embe
 | `mium.llm.http.connect.timeout.ms` | `10000` | TCP connect timeout to the LLM endpoint. |
 | `mium.llm.http.request.timeout.ms` | `60000` | Per-request timeout for a chat completion. |
 | `mium.llm.embedding.request.timeout.ms` | `60000` | Separate timeout for embedding calls, which are batchy and not driven by `LlmRequest`. |
+
+### LLM provider defaults
+
+Used only when a connection (**Settings → LLM Backends**) does not name its own endpoint or model. Point the endpoint at an internal gateway on sites without direct internet access.
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.llm.anthropic.endpoint` | `https://api.anthropic.com/v1` | Anthropic endpoint. |
+| `mium.llm.anthropic.default.model` | `claude-sonnet-5` | Model used when an Anthropic connection names none. |
+| `mium.llm.ollama.endpoint` | `http://localhost:11434` | Ollama endpoint. |
+| `mium.llm.ollama.default.model` | `llama3.2` | Model used when an Ollama connection names none. |
+
+## Ontul Client
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.ontul.query.max.rows` | `1000` | Rows materialised from one query when the caller sets no limit. Queries run on a Worker when one is ready, so set it in the Workers' `conf/mium.properties` as well as the Masters'. |
+| `mium.ontul.query.fetch.size` | `256` | JDBC fetch size used to read them. |
+| `mium.ontul.admin.connect.timeout.ms` | `10000` | Connect timeout to the Ontul admin REST API (catalogs, jobs, governed objects, data quality). |
+| `mium.ontul.admin.request.timeout.ms` | `30000` | Request timeout of an Ontul admin REST call. |
+| `mium.ontul.admin.default.port` | `8080` | Admin REST port assumed when an Ontul connection does not carry one (a connection's `metadata.adminPort` wins). |
+| `mium.ontul.flight.default.port` | `47470` | Flight SQL port handed to remote jobs when the JDBC URL has none. |
+| `mium.ontul.sdk.java.dir` | `$MIUM_HOME/ontul-sdk/java` | Ontul Java SDK handed to remote jobs. |
+| `mium.ontul.sdk.python.dir` | `$MIUM_HOME/ontul-sdk/python` | Ontul Python SDK handed to remote jobs. |
+
+## Remote Jobs (Develop)
+
+`REMOTE_JAVA` and `REMOTE_PYTHON` cells of the Dev workspace run as subprocesses of the Master. See [Job Lifecycle](../features/job-lifecycle.md#remote-jobs).
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.remote.job.java.home` | _(unset)_ | JDK used to compile and run a remote Java job. Unset = `JAVA_HOME`, then `PATH`. |
+| `mium.remote.job.work.dir` | _(unset)_ | Scratch directory for job sources, classes and pip targets. Unset = a fresh directory under `java.io.tmpdir`. |
+| `mium.remote.job.pip` | `pip` | `pip` executable used for a Python job's requirements. |
+| `mium.remote.job.log.max.lines` | `10000` | Log lines kept in memory per job. Older lines are dropped; line numbers stay absolute, so a reader keeps receiving new lines past this limit. |
+| `mium.remote.job.kill.grace.seconds` | `3` | How long a killed job is given to exit before it is terminated forcibly. |
+| `mium.remote.job.finished.retention.minutes` | `1440` | How long a finished remote job stays in the Master's memory for the Dev job list. `0` turns the age rule off. |
+| `mium.remote.job.finished.max` | `200` | Finished remote jobs kept. A finished job is forgotten once it is older than the retention or once more than this many newer finished jobs exist. Running jobs are never dropped. |
+| `mium.maven.repo` | `https://repo1.maven.org/maven2` | Repository for Maven dependencies declared by a job. Set an internal mirror on air-gapped sites. |
+| `mium.maven.cache.dir` | `${user.home}/.mium-deps/maven` | Local cache of downloaded jars. |
+| `mium.maven.connect.timeout.ms` | `15000` | Connect timeout of a dependency download. |
+| `mium.maven.read.timeout.ms` | `120000` | Read timeout of a dependency download. |
+
+## Python (Exports, Remote Python Jobs)
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.python.exe` | `python3` | Python interpreter. Unset = `python3` on `PATH`. |
+| `mium.python.libs` | `$MIUM_HOME/lib/python` | Directory of the bundled Python wheels. |
+| `mium.python.scripts` | `$MIUM_HOME/python` | Directory of the export scripts. |
+| `mium.export.scratchdir` | `$MIUM_HOME/data/render` | Scratch directory of a report render. |
+| `mium.export.render.timeout.ms` | `60000` | One report render (Excel / PDF) on a Worker. |
 
 ## Master-to-Master Admin Proxy
 
@@ -260,7 +393,7 @@ When the agent introspects an Ontul connection's catalog, these properties hide 
 
 | Key | Default | Description |
 |---|---|---|
-| `mium.catalog.deny.catalogs` | `tpch,tpcds,system,information_schema` | Comma-separated catalog names hidden from the agent. |
+| `mium.catalog.deny.catalogs` | `tpch,tpcds,system,information_schema` | Comma-separated catalog names hidden from the agent and from the catalog browser. Read by the Master. |
 | `mium.catalog.deny.schemas` | `information_schema` | Comma-separated schema names hidden from the agent. |
 
 ## Logging
@@ -269,6 +402,10 @@ When the agent introspects an Ontul connection's catalog, these properties hide 
 |---|---|---|
 | `mium.log.path` | `logs` | Log directory. Relative paths resolve under `MIUM_HOME`. |
 | `mium.log.output.name` | `<service>-<port>.out` (set by launcher) | File the launcher redirects stdout to. Logback writes to stdout only — the `.out` file is the authoritative log on disk. |
+| `mium.log.level` | `INFO` | Log level. |
+| `mium.log.mode` | `ASYNC_FILE` | Logback appender. |
+
+These four keys are read by logback before `conf/mium.properties` is loaded, so they take effect only as a `-D` flag (for example in `conf/jvm.conf`) or an environment variable (`MIUM_LOG_PATH`), not from the properties file.
 
 ## JVM Options (`conf/jvm.conf`)
 

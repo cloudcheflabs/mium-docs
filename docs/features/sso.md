@@ -216,6 +216,16 @@ answering, rather than reporting the caller as unknown. So the first request aft
 login resolves on any master, not only on the one that performed it. The e2e suite
 asserts exactly that, with two masters behind a round-robin load balancer.
 
+## Names that match a local user
+
+A federated identity whose user name is the same as a local Mium user is refused
+at sign-in, and creating a local user under a name that has a live federated
+session ends that session (since 1.1.0). Rename one of them — usually the local account — if
+both are needed.
+
+The SSO library is `ccl-sso` 1.0.1, which fixes a SAML signature-wrapping flaw of
+1.0.0; nothing changes in configuration.
+
 ## Revocation
 
 Disabling someone at the provider stops new logins immediately. Sessions already

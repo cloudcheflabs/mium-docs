@@ -69,6 +69,7 @@ nav:
       - "Backup & Restore": features/backup-restore.md
       - "Cluster Maintenance Mode": features/cluster-maintenance.md
       - "Admin UI": features/admin-ui.md
+      - "License": features/license.md
   - "Operations":
       - "Monitoring & Observability": operations/monitoring.md
       - "Backup & Restore": operations/backup-restore.md
