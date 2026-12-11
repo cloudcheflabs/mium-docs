@@ -1,0 +1,2302 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://cloudcheflabs.github.io/mium-docs/1.1.0/features/tool-integration/">
+      
+      
+        <link rel="prev" href="../llm-backend/">
+      
+      
+        <link rel="next" href="../job-lifecycle/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../images/logo/mium-logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>Tool Integration - Mium</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tool-integration" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Mium" class="md-header__button md-logo" aria-label="Mium" data-md-component="logo">
+      
+  <img src="../../images/logo/mium-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Mium
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tool Integration
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="lime"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../architecture/architecture/" class="md-tabs__link">
+          
+  
+  
+  Architecture
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../installation/prerequisites/" class="md-tabs__link">
+          
+  
+  
+  Installation
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../configuration/reference/" class="md-tabs__link">
+          
+  
+  
+  Configuration
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../configuration/" class="md-tabs__link">
+          
+  
+  
+  Features
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../operations/monitoring/" class="md-tabs__link">
+          
+  
+  
+  Operations
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../security/hardening/" class="md-tabs__link">
+          
+  
+  
+  Security
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Mium" class="md-nav__button md-logo" aria-label="Mium" data-md-component="logo">
+      
+  <img src="../../images/logo/mium-logo.png" alt="logo">
+
+    </a>
+    Mium
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mium Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Installation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/prerequisites/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prerequisites
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/running/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run Mium
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/ha-cluster/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HA Cluster
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../configuration/reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../multi-agent-platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Multi-Agent AI Platform
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../grounded-answers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Grounded Answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../search/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Search: Vector, Text, Graph, Images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../verified-answers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Verified Answers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../instructions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Instructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../llm-backend/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Integration
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#tool-spi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tool SPI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#built-in-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Built-in Tool
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Built-in Tool">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ontul" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ontul
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sql-the-agent-is-told-to-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SQL the Agent Is Told to Write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#data-quality" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Quality
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#catalog-s3-credentials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Catalog S3 Credentials
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#code-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Generation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-a-tool-call-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a Tool Call Flows
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#per-user-credential-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Per-User Credential Isolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-new-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding New Tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../job-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Job Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../connection-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connection Management
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chat-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat & Memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prompt-library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../storage-backends/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../temp-file-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Temp File Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../server-side-export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Server-Side Export
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../worker-python-runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Python Runtime
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../iam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IAM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Single Sign-On (OIDC/SAML/LDAP)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin-password-recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin Password Recovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../encryption/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Encryption & KMS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../high-availability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    High Availability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nic-fail-safety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NIC Silent-Fail Safety
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../backup-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backup & Restore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cluster-maintenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cluster Maintenance Mode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin-ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Admin UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../license/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    License
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Monitoring & Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/backup-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backup & Restore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/retention/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retention & Sweeps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operations/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../security/hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hardening Guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="tool-integration">Tool Integration</h1>
+<p>Mium's primary and foundational tool is <strong>Ontul</strong> — the CCL stack's distributed data engine. The <code>Tool</code> SPI provides a clean abstraction, but today Ontul is the only shipped tool and the reason Mium exists. Without an Ontul connection, the agent has nothing to query.</p>
+<h2 id="tool-spi">Tool SPI</h2>
+<p>The <code>Tool</code> interface defines how external systems are exposed to the LLM:</p>
+<ul>
+<li><strong>Metadata</strong> — tool name and capabilities surfaced to the agent loop.</li>
+<li><strong><code>sqlReference()</code></strong> — a structured description of the tool's SQL dialect, available catalogs, and conventions, injected into the LLM system prompt so the model can produce valid invocations without trial and error.</li>
+<li><strong>Execution</strong> — the actual call into the external system, using credentials decrypted from the user's ConnectionStore entry.</li>
+</ul>
+<h2 id="built-in-tool">Built-in Tool</h2>
+<h3 id="ontul">Ontul</h3>
+<p>Mium ships with one built-in tool: <strong>Ontul</strong>, the Cloud Chef Labs SQL engine. The agent connects via Arrow Flight SQL using the user's access-key credentials and supports:</p>
+<ul>
+<li>SQL queries against any registered Ontul catalog</li>
+<li><strong>The semantic layer</strong> — semantic views and their metrics, dimensions and join
+  paths; metric search that resolves plain English ("revenue") to a metric name;
+  retrievers; and the ontology's object and link types. Read over Ontul's REST API
+  under the user's own Ontul credentials, and injected into the system prompt
+  ahead of the raw tables. Every read carries Ontul's derived <code>effectiveStatus</code>,
+  which is what Mium's trust indicator is built on. This is what the model is
+  aimed at; see <a href="../grounded-answers/">Grounded Answers</a></li>
+<li><strong>Certification</strong> — <code>POST .../{fqn}/certify</code> and <code>.../decertify</code> on each
+  definition kind. Registration deliberately ignores <code>status</code>, <code>certifiedBy</code> and
+  <code>certifiedAt</code>, so a client cannot certify its own work or sign in someone
+  else's name. <code>tests/seed-ontology.sh</code> registers and then certifies for exactly
+  this reason</li>
+<li>Schema browsing (<code>SHOW CATALOGS</code>, <code>SHOW SCHEMAS</code>, <code>SHOW TABLES</code>, <code>DESCRIBE</code>)</li>
+<li><strong>Data quality</strong> (Ontul 1.1.0, Iceberg tables only) — rules that belong to a
+  table, checks that judge one snapshot against them, and a publish gate. See
+  <a href="#data-quality">Data Quality</a> below</li>
+<li>Catalog management — <code>list_catalogs</code>, <code>register_catalog</code> (create only), <code>update_catalog</code> (replace the config; a secret sent as <code>***</code> keeps its stored value), <code>unregister_catalog</code>, plus a generic <code>ontul_admin</code> passthrough to the Ontul Admin REST API. Credentials in these configs and responses are shown and stored as <code>***</code> (see <a href="../chat-memory/#secrets-in-chat">Secrets in Chat</a>)</li>
+<li>Full job lifecycle — submit batch / streaming jobs, poll status, stream logs, kill, list active and historical jobs (see <a href="../job-lifecycle/">Job Lifecycle</a>). Job types are the <code>OntulJobType</code> enum values <code>BATCH</code>, <code>STREAMING</code>, <code>CLASS</code>, <code>PYTHON</code></li>
+<li>Dependency upload for <code>CLASS</code> / <code>PYTHON</code> jobs (<code>uploadDep</code>, <code>listServerDeps</code>, auto-deps)</li>
+<li>Retrieval-grounded code generation (see below)</li>
+</ul>
+<h3 id="sql-the-agent-is-told-to-write">SQL the Agent Is Told to Write</h3>
+<p><code>sqlReference()</code> for Ontul lists what the engine accepts and, for everything it
+rejects, the rewrite to use instead. Ontul validates every plan before it runs,
+so a construct outside the list fails rather than degrading. The list follows
+Ontul 1.1.0:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What the agent writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queries</td>
+<td><code>SELECT</code>, <code>DISTINCT</code>, <code>WHERE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>ORDER BY</code>, <code>LIMIT</code>, <code>OFFSET</code>, <code>UNION ALL</code>, CTEs and derived tables. <code>LIMIT</code> and <code>OFFSET</code> are written as inline numbers, not parameters.</td>
+</tr>
+<tr>
+<td>Joins</td>
+<td><code>INNER</code>, <code>LEFT</code>, <code>RIGHT</code> and <code>FULL</code>, each with exactly one equality in <code>ON</code>; further conditions go in <code>WHERE</code>. No <code>CROSS JOIN</code>.</td>
+</tr>
+<tr>
+<td>Aggregates</td>
+<td><code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code>. <code>COUNT(DISTINCT x)</code> is rewritten as a <code>GROUP BY</code> followed by a count.</td>
+</tr>
+<tr>
+<td>Window functions</td>
+<td><code>ROW_NUMBER</code>, <code>RANK</code>, <code>DENSE_RANK</code>, <code>PERCENT_RANK</code>, <code>CUME_DIST</code>, <code>NTILE</code>, <code>LAG</code>, <code>LEAD</code>, <code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTH_VALUE</code>, and the five aggregates, with <code>OVER (PARTITION BY ... ORDER BY ... [ROWS | RANGE frame])</code>.</td>
+</tr>
+<tr>
+<td>Dates</td>
+<td><code>DATE '...'</code> and <code>TIMESTAMP '...'</code> literals compared directly with a column, <code>EXTRACT</code>, <code>YEAR</code> / <code>MONTH</code> / <code>DAYOFMONTH</code> / <code>HOUR</code>, <code>x + INTERVAL '3' DAY</code>, <code>CURRENT_DATE</code>, <code>CURRENT_TIMESTAMP</code>.</td>
+</tr>
+<tr>
+<td>Not available</td>
+<td>Subqueries in <code>SELECT</code> or <code>WHERE</code>, <code>EXISTS</code>, <code>IN (SELECT ...)</code>, <code>INTERSECT</code>, <code>EXCEPT</code>, de-duplicating <code>UNION</code>, <code>FILTER (WHERE ...)</code>, <code>GROUPING SETS</code> / <code>CUBE</code> / <code>ROLLUP</code>. The prompt names a join, CTE or <code>CASE WHEN</code> rewrite for each.</td>
+</tr>
+</tbody>
+</table>
+<p>Writes are offered only for Iceberg catalogs, and only when the user asked to
+change data:</p>
+<ul>
+<li><code>CREATE TABLE ... AS SELECT</code>, <code>INSERT INTO</code>, <code>DELETE FROM ... WHERE</code>.</li>
+<li><code>UPDATE ... SET col = &lt;value&gt;</code> — the value is a literal or an expression over
+  the same row (arithmetic, string, date and conditional functions, <code>CASE</code>,
+  other columns of the row). A subquery, an aggregate or a window function is
+  not allowed in a <code>SET</code> value. When Ontul answers <em>Assign literal values
+  instead</em>, the user has a column mask or a row filter on that table and may
+  only assign literals; the agent says so and does not route around it.</li>
+<li><code>MERGE INTO ... USING ... ON ...</code> with <code>WHEN MATCHED THEN UPDATE SET | DELETE</code>
+  and <code>WHEN NOT MATCHED THEN INSERT</code>. A <code>SET</code> value in a <code>MERGE</code> is a literal or
+  a column reference, never an expression — a computed value is produced in the
+  <code>USING</code> query and assigned as a column.</li>
+<li>The single-equality join rule does not apply to <code>DELETE</code> / <code>UPDATE</code> / <code>MERGE</code>
+  predicates.</li>
+</ul>
+<p>A new table is Iceberg <strong>format-version 3</strong>. When the user says an engine that
+cannot read v3 will read the table, the agent creates it as v2
+(<code>TBLPROPERTIES ('format-version'='2')</code>). Once a v3 table has had a <code>DELETE</code>,
+<code>UPDATE</code> or <code>MERGE</code>, an engine older than Trino 484 can no longer read it; the
+agent mentions this when the user says another engine reads the table and asks
+for a row-level change.</p>
+<h3 id="data-quality">Data Quality</h3>
+<p>With Ontul 1.1.0 the agent can manage data quality for Iceberg tables, through
+Ontul's <code>/admin/dq/*</code> REST endpoints or the equivalent SQL procedures:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>SQL form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add or change a rule</td>
+<td><code>CALL dq.add_rule(table =&gt; '&lt;fqn&gt;', rule_name =&gt; '...', ...)</code></td>
+</tr>
+<tr>
+<td>Drop a rule</td>
+<td><code>CALL dq.drop_rule(table =&gt; '&lt;fqn&gt;', rule_name =&gt; '...')</code></td>
+</tr>
+<tr>
+<td>Run the checks</td>
+<td><code>CALL dq.run(table =&gt; '&lt;fqn&gt;', wait =&gt; 'true')</code></td>
+</tr>
+<tr>
+<td>Look up a run</td>
+<td><code>CALL dq.run_status(run_id =&gt; '...')</code></td>
+</tr>
+<tr>
+<td>Publish a branch only if no blocking rule fails</td>
+<td><code>CALL dq.publish_if_passed(table =&gt; '&lt;fqn&gt;', branch =&gt; '...')</code></td>
+</tr>
+<tr>
+<td>Profile the columns</td>
+<td><code>CALL dq.profile(table =&gt; '&lt;fqn&gt;')</code></td>
+</tr>
+<tr>
+<td>Read history</td>
+<td><code>SELECT ... FROM dq.rules</code>, <code>dq.runs</code>, <code>dq.results</code></td>
+</tr>
+</tbody>
+</table>
+<p>Rule types are <code>sql</code> (an expression), <code>not_null</code>, <code>unique</code>, <code>range</code>,
+<code>accepted_values</code>, <code>freshness</code> and <code>row_count</code>. A rule's severity is <code>fail</code>
+(blocks a publish) or <code>warn</code> (reported only). A run ends as <code>PASSED</code>, <code>WARNED</code>,
+<code>FAILED</code> or <code>ERROR</code>; <code>ERROR</code> means a rule could not be evaluated, and it blocks
+a publish like a failure.</p>
+<p>The agent is instructed to profile a table before proposing <code>range</code> or
+<code>accepted_values</code> rules, and to show a rule to the user before adding it. Like
+every other Ontul call, these run under the asking user's own Ontul credential,
+so what a user may do is decided by Ontul.</p>
+<h3 id="catalog-s3-credentials">Catalog S3 Credentials</h3>
+<p>Ontul 1.1.0 lets each Iceberg catalog choose how its S3 credentials are obtained,
+with the catalog key <code>s3.credentials</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>static</code></td>
+<td>Fixed keys from the catalog config (<code>s3.accessKey</code> / <code>s3.secretKey</code>).</td>
+</tr>
+<tr>
+<td><code>vended</code></td>
+<td>The REST catalog (Polaris) issues temporary credentials per table. Fixed keys are not needed.</td>
+</tr>
+</tbody>
+</table>
+<p>When the key is left out, Ontul's server default <code>ontul.iceberg.s3.credentials</code>
+applies, so when a user names a mode ("use STS", "use vended credentials", "use
+fixed keys") the agent writes <code>s3.credentials</code> explicitly when it registers or
+updates the catalog. With <code>vended</code> it does not ask for S3 keys, and keeps them if
+the user gives them anyway. <code>vended</code> is for Iceberg only: a Lance catalog takes
+fixed keys, and the agent says so instead of sending <code>vended</code> there.</p>
+<p>The catalog value is only the default. One SQL session can choose with
+<code>SET ontul.iceberg.s3.credentials = 'vended'</code> (or <code>'static'</code>), and a job with the
+SDK option described under <a href="#code-generation">Code Generation</a>. The order is: the
+job's choice, then the catalog's <code>s3.credentials</code>, then the Ontul server default,
+then <code>static</code>.</p>
+<p><code>vended</code> reads as the user who submitted the work, so Polaris needs Ontul's
+permission extension and a table policy for that user. Tables with column, row or
+masking policies need <code>static</code>.</p>
+<p><code>s3.credentials</code> names a mode, not a secret: Mium does not mask its value in chat,
+history or logs (it did before 1.1.0, which hid the word <code>vended</code> from the whole
+conversation).</p>
+<h3 id="code-generation">Code Generation</h3>
+<p><code>generate_code</code> produces Ontul SDK source grounded in real few-shot examples and the connected schema:</p>
+<ul>
+<li>A curated example index (<code>OntulExampleIndex</code>) holds Ontul SDK samples (<code>batch-dataframe.java</code>, <code>streaming-windowed.java</code>, <code>class-submit.java</code>, <code>remote-query.java</code>, <code>python-map.py</code>, <code>remote-query.py</code>) bundled under <code>mium-tools/.../resources/ontul-examples/</code>.</li>
+<li>Retrieval is three-tier: persistent vector search (namespace <code>ontul-codegen-examples</code>), then in-memory embeddings, then a tag-overlap fallback — so codegen still works without an embedding backend.</li>
+<li>Per-job S3 credentials (Ontul 1.1.0) are written only when the user asks for them: Java <code>OntulSession.builder()...s3Credentials("vended")</code>, Python <code>OntulSession(s3_credentials="vended")</code> (or <code>"static"</code>). Without it a job follows the catalog's setting. The Ontul SDK also reads <code>ONTUL_JOB_S3_CREDENTIALS</code> (and, in Java, the system property <code>ontul.job.s3.credentials</code>).</li>
+<li>The router (<code>OntulRouteResult</code>) can classify a request as <code>CODE</code>, <code>CLARIFY</code> (ask the user a question first), or <code>META</code> (e.g. fall through to <code>list_jobs</code>), and a fix-it loop can repair generated code from a reported error (<code>/api/jobs/codegen-fix</code>).</li>
+</ul>
+<h2 id="how-a-tool-call-flows">How a Tool Call Flows</h2>
+<ol>
+<li>When a chat session starts, the agent loop assembles the system prompt from
+   Ontul's semantic definitions relevant to the question plus <code>sqlReference()</code>
+   from the tools available to the user.</li>
+<li>The LLM sees the tool descriptions and emits a strict-JSON action that names the SQL or job operation it wants to run.</li>
+<li>The agent loop dispatches the call. For <code>query</code> actions, it executes against the connected Ontul cluster directly; for job actions it calls the matching Ontul Admin REST endpoint.</li>
+<li>The agent loop can offload entire LLM iterations to a Worker via <code>EXECUTE_AGENT</code> for parallelism, or dispatch only the tool call via <code>EXECUTE_TOOL</code>. Worker execution falls back to the master if no Worker is ready. Note the <code>EXECUTE_TOOL</code> worker path handles only <code>query</code> / <code>listTables</code> / <code>describeTable</code>; job-lifecycle actions always run on the master through the Ontul Admin REST client.</li>
+<li>Results are returned to the LLM for interpretation and a user-facing response.</li>
+</ol>
+<h2 id="per-user-credential-isolation">Per-User Credential Isolation</h2>
+<p>Tools use credentials from the calling user's ConnectionStore entry, which means:</p>
+<ul>
+<li>Each user configures their own access to external systems.</li>
+<li>Credentials are envelope-encrypted at rest via KMS; raw values never appear in logs.</li>
+<li>The tool's own access control decides what data the user can touch — Mium does NOT federate IAM with external systems.</li>
+</ul>
+<h2 id="adding-new-tools">Adding New Tools</h2>
+<p>New tools are implemented by:</p>
+<ol>
+<li>Implementing the <code>Tool</code> interface.</li>
+<li>Providing <code>sqlReference()</code> (or equivalent capability description) for the LLM system prompt.</li>
+<li>Registering the tool so the agent loop can find it.</li>
+<li>Defining a <code>tool=...</code> value in the ConnectionStore so users can register credentials.</li>
+</ol>
+<p>The tool system is designed to be extensible — additional CCL stack tools and external systems can plug in without touching the agent loop.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © <script>document.write(new Date().getFullYear())</script> Cloud Chef Labs, Inc. All rights reserved. <a href="mailto:admin@cloudchef-labs.com">admin@cloudchef-labs.com</a>
+    - "NIC Silent-Fail Safety": features/nic-fail-safety.md
+
+    </div>
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy", "header.autohide"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "1.0.0", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
