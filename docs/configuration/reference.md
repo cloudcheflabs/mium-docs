@@ -213,7 +213,7 @@ Used only when a connection (**Settings → LLM Backends**) does not name its ow
 
 | Key | Default | Description |
 |---|---|---|
-| `mium.ontul.query.max.rows` | `1000` | Rows materialised from one query when the caller sets no limit. |
+| `mium.ontul.query.max.rows` | `1000` | Rows materialised from one query when the caller sets no limit. Queries run on a Worker when one is ready, so set it in the Workers' `conf/mium.properties` as well as the Masters'. |
 | `mium.ontul.query.fetch.size` | `256` | JDBC fetch size used to read them. |
 | `mium.ontul.admin.connect.timeout.ms` | `10000` | Connect timeout to the Ontul admin REST API (catalogs, jobs, governed objects, data quality). |
 | `mium.ontul.admin.request.timeout.ms` | `30000` | Request timeout of an Ontul admin REST call. |
@@ -382,7 +382,7 @@ When the agent introspects an Ontul connection's catalog, these properties hide 
 
 | Key | Default | Description |
 |---|---|---|
-| `mium.catalog.deny.catalogs` | `tpch,tpcds,system,information_schema` | Comma-separated catalog names hidden from the agent. |
+| `mium.catalog.deny.catalogs` | `tpch,tpcds,system,information_schema` | Comma-separated catalog names hidden from the agent and from the catalog browser. Read by the Master. |
 | `mium.catalog.deny.schemas` | `information_schema` | Comma-separated schema names hidden from the agent. |
 
 ## Logging
