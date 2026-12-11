@@ -78,6 +78,12 @@ signal.
 
 Users, groups, and policies are managed through the Admin UI (Settings → Administration → IAM) or the REST API under `/api/iam/*`. The UI exposes user / group / policy CRUD, group memberships, policy attachment, and access-key issuance / download. Companies and organizations are the top-level model but are currently **read-only over REST** — only `GET /api/iam/companies` and `GET /api/iam/orgs` are exposed; there are no create/update/delete company/org endpoints.
 
+Reading the IAM lists requires the same permission as changing them:
+`GET /api/iam/users`, `/api/iam/groups` and `/api/iam/policies` need
+`SYSTEM:MANAGE_IAM` and answer 403 otherwise. `GET /api/iam/companies`,
+`GET /api/iam/orgs` and `PUT /api/iam/users/me` stay open to every authenticated
+user, because the profile page uses them.
+
 Representative endpoints (default context path):
 
 - **Auth** — `POST /auth/login`, `POST /auth/refresh`, `POST /auth/change-password`, `GET /auth/whoami`

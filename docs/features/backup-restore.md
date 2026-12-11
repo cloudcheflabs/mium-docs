@@ -62,11 +62,13 @@ A restore always applies `kms` first, then `iam`, then `connections`. The IAM sn
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET`  | `/api/backup/config`  | Read current config: `accessKey` is `***` when set (`accessKeySet`), the secret is never echoed (`secretKeySet`) |
+| `GET`  | `/api/backup/config`  | Read current config: `accessKey` is `***` when set (`accessKeySet`), the secret is never echoed (`secretKeySet`); `MANAGE_BACKUP` |
 | `POST` | `/api/backup/config`  | Update; sticky keys (`***` or an empty secret keeps the stored value); `MANAGE_BACKUP` |
 | `POST` | `/api/backup/run`     | Trigger an immediate backup; `MANAGE_BACKUP` |
-| `GET`  | `/api/backup/history` | Last 100 history entries |
-| `GET`  | `/api/backup/list`    | Backup ids in S3, newest first |
+| `GET`  | `/api/backup/history` | Last 100 history entries; `MANAGE_BACKUP`. Paged when `offset` / `limit` is given |
+| `GET`  | `/api/backup/list`    | Backup ids in S3, newest first; `MANAGE_BACKUP`. Paged when `offset` / `limit` is given |
 | `POST` | `/api/backup/restore` | Restore from `{backupId}`; `MANAGE_BACKUP` |
 
 All mutating routes are leader-only and forwarded automatically by the admin HTTP server.
+
+Every backup route, including the three reads, requires `SYSTEM:MANAGE_BACKUP`. The paged form of the two lists is described under [Admin UI → Paged lists](admin-ui.md#paged-lists).

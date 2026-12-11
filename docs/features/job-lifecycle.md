@@ -52,6 +52,39 @@ Besides the chat-agent verbs above, the Admin UI's **Dev** workspace drives jobs
 
 `POST /api/jobs/submit` accepts a `Mode`: `QUERY`, `BATCH`, `STREAMING`, `REMOTE_JAVA`, `REMOTE_PYTHON`, `CLUSTER_JAVA`, `CLUSTER_PYTHON`. The `REMOTE_*` modes run user-supplied Java/Python as a **Mium-side subprocess** via `RemoteJobRunner` (job ids prefixed `mium-remote-`), independent of Ontul cluster jobs; `CLUSTER_*` and `BATCH`/`STREAMING`/`QUERY` go to the Ontul cluster.
 
+### Remote Jobs
+
+A `REMOTE_JAVA` or `REMOTE_PYTHON` job belongs to the user who submitted it:
+
+- `GET /api/jobs/list` returns a user's own remote jobs; an administrator sees
+  all of them. Each entry carries the `owner`.
+- `GET /api/jobs/status`, `GET /api/jobs/logs` and `POST /api/jobs/kill` answer
+  *404 no such remote job* for another user's job, so a job id cannot be probed
+  for existence.
+
+`GET /api/jobs/logs?jobId=...&from=N` returns the lines from line `N` on. Line
+numbers are absolute — they count every line the job has produced:
+
+| Field | Meaning |
+|---|---|
+| `lines` | The log lines from `from` to the end. |
+| `from` | Number of the first returned line. Larger than the requested value when those lines were already dropped. |
+| `totalLines` | Lines produced so far. Pass it as `from` on the next poll. |
+
+Only the most recent `mium.remote.job.log.max.lines` (default 10000) lines of a
+job are kept in memory. A reader that polls with the last `totalLines` keeps
+receiving new lines after that limit is passed; a reader that fell behind
+resumes at the oldest line still kept.
+
+Finished remote jobs stay in the Master's memory for the job list until they are
+older than `mium.remote.job.finished.retention.minutes` (default 1440) or more
+than `mium.remote.job.finished.max` (default 200) newer finished jobs exist.
+Running jobs are never dropped. Remote jobs live in the memory of the Master
+that ran them and do not survive its restart.
+
+`GET /api/jobs/list` can be paged — see
+[Admin UI → Paged lists](admin-ui.md#paged-lists).
+
 ### What the Code Generator Is Shown
 
 `/api/jobs/codegen` and `/api/jobs/codegen-fix` are grounded in **two** layers, not one:

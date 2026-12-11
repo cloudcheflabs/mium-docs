@@ -87,6 +87,8 @@ The shipped action vocabulary is granular enough to express tight policies. A fe
 
 Explicit `DENY` always overrides `ALLOW`. Missing `ALLOW` means the request is rejected. There is no implicit-allow path.
 
+Read access to administrative data follows the same actions as write access: listing users, groups and policies requires `MANAGE_IAM`, and reading the backup configuration, history and backup list requires `MANAGE_BACKUP`. A user without those actions cannot enumerate accounts or access-key ids. Remote jobs started from the Dev workspace are visible only to the user who submitted them and to administrators.
+
 ## 6. Rotate KMS Keys on a Schedule
 
 Mium's KMS supports **versioned keys** — rotation produces a new active version while older versions stay available for decrypting historical data. Schedule rotation on a cadence appropriate to your compliance regime (yearly for most, quarterly for stricter):
