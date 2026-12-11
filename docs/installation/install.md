@@ -113,6 +113,16 @@ ls admin-ui/index.html   # Admin UI bundle present
 
 If any of these are missing, the archive is incomplete — re-extract from a known-good copy before proceeding.
 
+## Upgrading from 1.0.0
+
+- Console users sign in once after the upgrade: session tokens are now bound to
+  the account (see [IAM → Authentication](../features/iam.md#authentication)).
+- A 1.1.0 cluster starts a 30-day evaluation the first time it runs; enter the
+  license key under **Settings → License** or as `mium.license.key`
+  (see [License](../features/license.md)).
+- Every new configuration key defaults to the value 1.0.0 used; an existing
+  `conf/mium.properties` keeps working unchanged.
+
 ## Next
 
 - [Configuration](../configuration/reference.md) — every supported property, with defaults.

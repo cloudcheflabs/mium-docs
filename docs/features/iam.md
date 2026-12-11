@@ -12,6 +12,21 @@ Mium includes a built-in IAM system that provides authentication, authorization,
 
 Passwords are stored as PBKDF2-HMAC-SHA256 hashes with a per-user salt.
 
+A session token is bound to the account it was issued for (since 1.1.0):
+
+- **Password change or reset** ends every session issued before it. The page that
+  changed the password receives a new token and stays signed in; other browsers and
+  scripts holding older tokens are refused and must sign in again.
+- **Deleting a user** refuses that user's tokens at once, and removes their access
+  keys and the temporary credentials made from them. A user created later under the
+  same name does not inherit any of them.
+- **A federated (SSO) name that matches a local user** is refused at sign-in — an
+  identity provider cannot take over a local account by sending its name.
+- An access key is accepted only while it is active and not expired.
+
+Upgrading from 1.0.0: tokens issued by 1.0.0 carry no session stamp, so every
+console user signs in once after the upgrade.
+
 All routes except the public probes `/health`, `/ready`, the login route `/auth/login`, and the single-sign-on entry points under `/auth/sso/` require authentication. Those last ones exist to obtain a token, so requiring one would be circular.
 
 > Endpoint paths below are shown for the default (empty) `mium.admin.context.path`. If you set a context path (e.g. `/admin`), it is prepended to every route.

@@ -104,12 +104,44 @@ The agent is instructed to profile a table before proposing `range` or
 every other Ontul call, these run under the asking user's own Ontul credential,
 so what a user may do is decided by Ontul.
 
+### Catalog S3 Credentials
+
+Ontul 1.1.0 lets each Iceberg catalog choose how its S3 credentials are obtained,
+with the catalog key `s3.credentials`:
+
+| Value | Meaning |
+|---|---|
+| `static` | Fixed keys from the catalog config (`s3.accessKey` / `s3.secretKey`). |
+| `vended` | The REST catalog (Polaris) issues temporary credentials per table. Fixed keys are not needed. |
+
+When the key is left out, Ontul's server default `ontul.iceberg.s3.credentials`
+applies, so when a user names a mode ("use STS", "use vended credentials", "use
+fixed keys") the agent writes `s3.credentials` explicitly when it registers or
+updates the catalog. With `vended` it does not ask for S3 keys, and keeps them if
+the user gives them anyway. `vended` is for Iceberg only: a Lance catalog takes
+fixed keys, and the agent says so instead of sending `vended` there.
+
+The catalog value is only the default. One SQL session can choose with
+`SET ontul.iceberg.s3.credentials = 'vended'` (or `'static'`), and a job with the
+SDK option described under [Code Generation](#code-generation). The order is: the
+job's choice, then the catalog's `s3.credentials`, then the Ontul server default,
+then `static`.
+
+`vended` reads as the user who submitted the work, so Polaris needs Ontul's
+permission extension and a table policy for that user. Tables with column, row or
+masking policies need `static`.
+
+`s3.credentials` names a mode, not a secret: Mium does not mask its value in chat,
+history or logs (it did before 1.1.0, which hid the word `vended` from the whole
+conversation).
+
 ### Code Generation
 
 `generate_code` produces Ontul SDK source grounded in real few-shot examples and the connected schema:
 
 - A curated example index (`OntulExampleIndex`) holds Ontul SDK samples (`batch-dataframe.java`, `streaming-windowed.java`, `class-submit.java`, `remote-query.java`, `python-map.py`, `remote-query.py`) bundled under `mium-tools/.../resources/ontul-examples/`.
 - Retrieval is three-tier: persistent vector search (namespace `ontul-codegen-examples`), then in-memory embeddings, then a tag-overlap fallback — so codegen still works without an embedding backend.
+- Per-job S3 credentials (Ontul 1.1.0) are written only when the user asks for them: Java `OntulSession.builder()...s3Credentials("vended")`, Python `OntulSession(s3_credentials="vended")` (or `"static"`). Without it a job follows the catalog's setting. The Ontul SDK also reads `ONTUL_JOB_S3_CREDENTIALS` (and, in Java, the system property `ontul.job.s3.credentials`).
 - The router (`OntulRouteResult`) can classify a request as `CODE`, `CLARIFY` (ask the user a question first), or `META` (e.g. fall through to `list_jobs`), and a fix-it loop can repair generated code from a reported error (`/api/jobs/codegen-fix`).
 
 ## How a Tool Call Flows

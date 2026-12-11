@@ -50,6 +50,16 @@ Internal NIO traffic (Master ↔ Master, Master ↔ Worker) is **already envelop
 | `19098` (Worker NIO) | Masters in the same cluster. |
 | `2181` (ZooKeeper) | Mium nodes only — not a public surface. |
 
+The internal NIO ports (`19099`, `19098`) accept only frames sealed with the
+cluster key (`mium.protocol.internal.require.encrypted`, default `true`). A
+request that arrives in plaintext — for example from a host that can reach the
+port but does not hold the key — is refused and the connection closed. Only the
+bootstrap exchange that hands a new node its keys, and empty heartbeats, are
+accepted before that. Bytes that are not the protocol at all (an HTTP request,
+a port scan) are refused by length (`mium.protocol.internal.max.frame.bytes`,
+default 128 MiB) without allocating the claimed size, and the listener keeps
+running. Leave both keys at their defaults; they exist for diagnosis.
+
 Workers and Masters typically run on a private subnet. The only port that ever needs to leave that subnet is `8090`, and only via the reverse proxy.
 
 ## 5. Use Least-Privilege IAM Policies

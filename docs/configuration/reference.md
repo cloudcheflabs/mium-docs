@@ -91,6 +91,17 @@ How long a Master waits for a Worker, and the deadlines of the internal protocol
 | `mium.protocol.internal.connect.timeout.seconds` | `10` | Connect deadline of the internal protocol. |
 | `mium.protocol.internal.write.timeout.seconds` | `10` | Write deadline of the internal protocol. |
 | `mium.protocol.internal.request.timeout.ms` | `30000` | Timeout of an internal request that names none. |
+| `mium.protocol.internal.max.frame.bytes` | `134217728` | Largest internal frame accepted, in bytes. A length outside 0..this (an HTTP request or a port scan reads as a huge length) closes that connection without allocating it. See [Hardening → Network surface](../security/hardening.md#4-lock-down-network-surface). |
+| `mium.protocol.internal.require.encrypted` | `true` | Refuse any internal request that did not arrive sealed with the cluster key, except the key-bootstrap exchange and empty heartbeats. Turn off only to diagnose. |
+
+## License
+
+| Key | Default | Description |
+|---|---|---|
+| `mium.license.key` | _(empty)_ | A license key to apply at start. Applied when it is genuine and newer (by issue time) than the installed one; a key that is not is logged and ignored. Keys can also be entered under **Settings → License**. See [License](../features/license.md). |
+| `mium.license.check.interval.seconds` | `60` | How often the Masters re-read the license state, apply `mium.license.key` and log the daily warning. |
+| `mium.license.cache.ttl.ms` | `5000` | How long one Master caches the license state between reads. |
+| `mium.license.lastseen.persist.minutes` | `10` | How often the leader records the cluster's clock in the license record, so turning the system clock back does not extend a license. |
 
 ## Cluster Housekeeping
 
