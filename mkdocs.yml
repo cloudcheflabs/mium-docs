@@ -72,6 +72,7 @@ nav:
       - "License": features/license.md
   - "Operations":
       - "Monitoring & Observability": operations/monitoring.md
+      - "OpenTelemetry Export": operations/telemetry-export.md
       - "Backup & Restore": operations/backup-restore.md
       - "Retention & Sweeps": operations/retention.md
       - "Troubleshooting": operations/troubleshooting.md
